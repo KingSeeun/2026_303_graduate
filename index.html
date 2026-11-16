@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3학년 3반 무사 졸업 프로젝트</title>
+<!--
+  📌 선생님 안내
+  출결 데이터와 기준일은 이 파일 아래쪽 <script> 안의 "✏️ 선생님 수정 영역"에서만 바꾸면 됩니다.
+  (메모장이나 VS Code에서 Ctrl+F → "선생님 수정 영역" 검색)
+-->
+<style>
+  :root {
+    --bg: #F6F4FC;
+    --card: #FFFFFF;
+    --ink: #2D2A3E;
+    --muted: #6B6880;
+    --line: #ECE9F5;
+
+    --lav: #EEEAFF;   --lav-m: #C9BEFF;   --lav-d: #6A57CC;
+    --mint: #E4F6EE;  --mint-m: #A8E2C8;  --mint-d: #1F7556;
+    --lemon: #FFF7D9; --lemon-m: #FFE08A; --lemon-d: #7F5E00;
+    --pink: #FFEAF0;  --pink-m: #FFB3C4;  --pink-d: #AE2C50;
+    --sky: #E7F2FF;   --sky-m: #B5D8FF;   --sky-d: #2D5F9A;
+
+    --radius: 20px;
+    --shadow: 0 6px 24px rgba(95, 80, 160, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  /* ---------- 상단 ---------- */
+  .hero {
+    background: linear-gradient(135deg, #ECE6FF 0%, #E5F1FF 50%, #E2F6EC 100%);
+    border-radius: 28px;
+    padding: 28px 22px 24px;
+    text-align: center;
+  }
+  .eyebrow {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--lav-d);
+  }
+  h1 { margin: 0; font-size: clamp(25px, 6.5vw, 34px); letter-spacing: -0.02em; line-height: 1.3; }
+  .sub { margin: 6px 0 16px; color: var(--muted); font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip {
+    background: #fff;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 14px;
+    box-shadow: var(--shadow);
+  }
+  .chip b { color: var(--lav-d); }
+
+  /* ---------- 공통 카드 ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-top: 16px;
+    box-shadow: var(--shadow);
+  }
+  h2, h3 { margin: 0; letter-spacing: -0.01em; }
+  h3 { font-size: 18px; margin-bottom: 12px; }
+
+  /* ---------- 데이터 경고 ---------- */
+  .warn { background: var(--pink); border-color: var(--pink-m); color: var(--pink-d); font-weight: 600; }
+
+  /* ---------- 검색 ---------- */
+  .search-label { display: block; font-weight: 700; font-size: 17px; margin-bottom: 10px; }
+  .row { display: flex; gap: 8px; }
+  #nameInput {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 18px;
+    padding: 13px 16px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #FBFAFF;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  #nameInput::placeholder { color: #A9A5BD; }
+  #nameInput:focus { border-color: var(--lav-m); background: #fff; box-shadow: 0 0 0 4px rgba(201, 190, 255, 0.35); }
+  #nameInput.invalid, #nameInput.invalid:focus { border-color: #F28AA5; background: var(--pink); box-shadow: 0 0 0 4px rgba(255, 179, 196, 0.35); }
+  .btn {
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    min-height: 52px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform .1s, filter .2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--lav-d); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    background: #fff;
+    color: var(--lav-d);
+    border: 2px solid var(--lav-m);
+  }
+  .btn-ghost:hover { background: var(--lav); }
+  .btn:focus-visible, .pick:focus-visible, summary:focus-visible { outline: 3px solid var(--lav-m); outline-offset: 2px; }
+
+  .msg { min-height: 1.6em; margin: 10px 2px 0; font-size: 15px; }
+  .msg.error { color: var(--pink-d); font-weight: 600; }
+  .msg.info { color: var(--muted); }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pick {
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--lav-m);
+    background: var(--lav);
+    color: var(--lav-d);
+    cursor: pointer;
+  }
+  .shake { animation: shake .35s ease; }
+  @keyframes shake {
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* ---------- 결과 ---------- */
+  .result[hidden] { display: none; }
+  .result { animation: rise .45s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .no { margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+  #resultTitle { font-size: clamp(21px, 5.5vw, 26px); outline: none; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .badge .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .cheer { margin: 12px 0 0; font-size: 16px; font-weight: 600; }
+
+  .status-safe    { background: var(--mint);  border-color: var(--mint-m); }
+  .status-safe .badge { color: var(--mint-d); }
+  .status-safe .dot   { background: #3FB98A; }
+  .status-caution { background: var(--lemon); border-color: var(--lemon-m); }
+  .status-caution .badge { color: var(--lemon-d); }
+  .status-caution .dot   { background: #F2B705; }
+  .status-danger  { background: var(--pink);  border-color: var(--pink-m); }
+  .status-danger .badge { color: var(--pink-d); }
+  .status-danger .dot   { background: #F0668A; }
+  .status-crisis  { background: var(--pink);  border: 2px solid #F28AA5; }
+  .status-crisis .badge { background: var(--pink-d); color: #fff; }
+  .status-crisis .dot   { background: #fff; }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  .grid .card { margin-top: 0; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+  .stat-label { margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .big { margin: 4px 0 12px; font-size: 48px; font-weight: 800; line-height: 1.15; letter-spacing: -0.03em; }
+  .big small { font-size: 20px; font-weight: 700; margin-left: 3px; letter-spacing: 0; }
+  .big.text { font-size: 30px; }
+  .caption { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+  .note { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--sky); color: var(--sky-d); font-size: 13px; }
+
+  .bar { height: 14px; background: #F1EEF9; border-radius: 999px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .9s ease; }
+
+  .dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 8px; }
+  .dots i { width: 14px; height: 14px; border-radius: 5px; background: var(--pink-m); }
+  .dots i.free { background: var(--mint-m); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 11px; height: 11px;
+    border-radius: 4px;
+    margin-right: 5px;
+    vertical-align: -1px;
+    background: var(--pink-m);
+  }
+  .legend span.free::before { background: var(--mint-m); }
+
+  .pen { display: grid; gap: 12px; }
+  .pen-item { padding: 14px 16px; border-radius: 16px; background: #FAF9FE; border: 1px solid var(--line); }
+  .pen-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pen-title { font-weight: 700; }
+  .pen-title b { color: var(--lav-d); }
+  .pill { padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 14px; white-space: nowrap; }
+  .pill.zero { background: var(--mint); color: var(--mint-d); }
+  .pill.has  { background: #FBE6F7; color: #8E2A7C; }
+  .mini { height: 10px; background: #EFEBF8; border-radius: 999px; overflow: hidden; }
+  .mini > span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--lav-m); transition: width .9s ease; }
+  .mini.near > span { background: #FF9DB3; }
+  .pen-text { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+  .pen-text.near { color: var(--pink-d); font-weight: 700; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; min-width: 300px; }
+  th, td { text-align: center; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--lav); color: #4B3FA0; font-weight: 700; border-bottom: 0; }
+  thead th:first-child { border-radius: 12px 0 0 12px; }
+  thead th:last-child  { border-radius: 0 12px 12px 0; }
+  tbody th { text-align: left; padding-left: 12px; font-weight: 700; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  td.hot span { display: inline-block; min-width: 32px; padding: 1px 8px; border-radius: 8px; background: var(--pink); color: var(--pink-d); font-weight: 800; }
+  td.total { font-weight: 800; }
+
+  /* ---------- 기준 안내 ---------- */
+  details.rules summary { cursor: pointer; font-weight: 700; font-size: 17px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details.rules summary::-webkit-details-marker { display: none; }
+  details.rules summary::after { content: "펼치기 ▾"; font-size: 13px; color: var(--muted); font-weight: 600; }
+  details.rules[open] summary::after { content: "접기 ▴"; }
+  .rules ul { margin: 14px 0 0; padding-left: 20px; }
+  .rules li { margin: 6px 0; }
+  .rules li b { color: var(--lav-d); }
+
+  footer { margin-top: 24px; text-align: center; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 360px) {
+    .row { flex-direction: column; }
+    .btn-primary { width: 100%; }
+    .card { padding: 18px; }
+    .big { font-size: 42px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow">2026학년도 3학년 3반</p>
+      <h1>🎓 무사 졸업 프로젝트</h1>
+      <p class="sub">남은 날도 끝까지 함께! 내 출결 현황을 확인해 보세요.</p>
+      <div class="chips">
+        <span class="chip">📅 <b id="baseDateText">-</b> 기준</span>
+        <span class="chip">🏫 졸업까지 등교일 <b id="daysLeftText">-</b></span>
+      </div>
+    </header>
+
+    <div id="dataWarning" class="card warn" role="alert" hidden></div>
+
+    <section class="card">
+      <form id="searchForm" novalidate>
+        <label class="search-label" for="nameInput">내 이름을 입력해 주세요</label>
+        <div class="row">
+          <input id="nameInput" type="text" maxlength="20" placeholder="예: 홍길동"
+                 autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+                 aria-describedby="msg">
+          <button class="btn btn-primary" type="submit">확인하기</button>
+        </div>
+        <div id="msg" class="msg info" role="status" aria-live="polite">이름을 입력하고 확인하기를 눌러 주세요.</div>
+      </form>
+    </section>
+
+    <section id="result" class="result" hidden aria-labelledby="resultTitle"></section>
+
+    <details class="card rules">
+      <summary>📌 졸업·징계 기준 알아보기</summary>
+      <ul id="rulesList"></ul>
+    </details>
+
+    <footer>
+      출결 정보가 실제와 다르면 담임선생님께 바로 알려 주세요.<br>
+      기준일 이후의 출결은 선생님이 다음에 업데이트할 때 반영돼요. 3반 모두 무사 졸업까지 💜
+    </footer>
+  </div>
+
+<script>
+/* =====================================================================
+   ✏️ 선생님 수정 영역 (출결이 바뀌면 여기만 고치면 됩니다!)
+   ===================================================================== */
+const CONFIG = {
+  baseDate: "2026-11-16",   // 출결 현황 기준일 (YYYY-MM-DD 형식)
+
+  graduationLimit: 63,      // 결석(질병+미인정)이 이 일수를 '초과'하면 졸업 불가 (인정 결석 제외)
+  dangerThreshold: 30,      // 더 결석할 수 있는 날이 이 값보다 적으면 '위험'으로 표시
+  penaltyUnit: 10,          // 징계 단위 (미인정 10회마다 징계 1회)
+
+  // 남은 등교일 계산용 학사일정 — 기준일 '다음 날'부터, 평일(월~금)만 셉니다.
+  schoolPeriods: [
+    { from: "2026-11-16", to: "2026-12-30" },   // ~ 방학식(12/30)
+    { from: "2027-02-01", to: "2027-02-04" },   // 2월 등교
+  ],
+  holidays: [                                   // 등교 기간 중 쉬는 평일
+    { date: "2026-11-19", name: "수능" },
+    { date: "2026-12-25", name: "성탄절" },
+  ],
+};
+
+/* 출결 데이터
+   구글 시트에서 A7(번호)부터 N16(결과-인정)까지 학생 행을 드래그 → 복사(Ctrl+C) →
+   아래 ` 기호 두 개 사이에 그대로 붙여넣기(Ctrl+V) 하세요. (W열까지 같이 복사해도 괜찮아요)
+   열 순서: 번호, 이름, 결석(질병·미인정·인정), 지각(질병·미인정·인정), 조퇴(질병·미인정·인정), 결과(질병·미인정·인정)
+*/
+const RAW_DATA = `
+1	최효주	9	45	8	1	67	0	0	0	0	0	3	0
+2	권대윤	0	0	28	0	0	0	0	0	0	0	0	0
+3	김지후	0	55	1	0	60	0	0	1	1	0	1	0
+4	김찬일	9	0	4	13	9	0	3	0	0	0	0	0
+5	박지호	14	1	4	10	8	0	2	0	4	0	0	1
+6	서호찬	0	19	20	3	79	0	2	0	0	0	0	0
+7	이수담	10	0	7	2	0	0	9	0	0	3	0	1
+8	최우진	6	5	2	23	9	0	0	0	0	0	0	0
+9	허예준	0	3	1	6	35	0	2	0	0	0	1	0
+10	허준	40	0	4	22	1	0	11	0	0	2	0	0
+`;
+/* ===================== 선생님 수정 영역 끝 ===================== */
+
+
+/* ---------------------------------------------------------------------
+   아래부터는 프로그램 코드입니다. (수정하지 않아도 돼요)
+   --------------------------------------------------------------------- */
+const $ = (id) => document.getElementById(id);
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+
+const normalizeName = (str) => String(str || "").normalize("NFC").replace(/\s+/g, "");
+const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function parseDate(str) {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(str).trim());
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isNaN(d) ? null : d;
+}
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const prettyDate = (d) => `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}.(${WEEK[d.getDay()]})`;
+const shortDate = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+
+/* 기준일 다음 날부터 남은 등교일(평일, 쉬는 날 제외) 세기 */
+function countSchoolDaysAfter(base) {
+  const off = new Set(CONFIG.holidays.map((h) => h.date));
+  let count = 0;
+  for (const p of CONFIG.schoolPeriods) {
+    const start = parseDate(p.from);
+    const end = parseDate(p.to);
+    if (!start || !end) continue;
+    for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      if (d <= base) continue;
+      const w = d.getDay();
+      if (w === 0 || w === 6) continue;
+      if (off.has(ymd(d))) continue;
+      count++;
+    }
+  }
+  return count;
+}
+
+/* 붙여넣은 출결 데이터 읽기 */
+function parseData(raw) {
+  const students = [];
+  const problems = [];
+  const toNum = (v) => {
+    const t = String(v ?? "").trim();
+    if (t === "" || t === "-") return 0;
+    const n = Number(t);
+    return Number.isFinite(n) && n >= 0 ? n : NaN;
+  };
+
+  raw.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    let cells;
+    if (line.includes("\t")) cells = line.split("\t");
+    else if (line.includes(",")) cells = line.split(",");
+    else cells = line.trim().split(/\s+/);
+    cells = cells.map((c) => c.trim());
+
+    // 첫 칸이 번호가 아니면(제목·머리글 줄 등) 건너뜀
+    if (!/^\d+(\.0+)?$/.test(cells[0] || "")) return;
+
+    const name = normalizeName(cells[1]);
+    const nums = cells.slice(2, 14).map(toNum);
+    if (!name || nums.length < 12 || nums.some(Number.isNaN)) {
+      problems.push(`${i + 1}번째 줄: "${line.trim().slice(0, 40)}"`);
+      return;
+    }
+    const [aS, aU, aE, lS, lU, lE, eS, eU, eE, rS, rU, rE] = nums;
+    students.push({
+      no: Number(cells[0]),
+      name,
+      absence: { sick: aS, unex: aU, exc: aE },
+      late:    { sick: lS, unex: lU, exc: lE },
+      early:   { sick: eS, unex: eU, exc: eE },
+      result:  { sick: rS, unex: rU, exc: rE },
+    });
+  });
+  return { students, problems };
+}
+
+/* 출결 분석 */
+function analyze(s, daysLeft) {
+  const unit = CONFIG.penaltyUnit;
+  const used = s.absence.sick + s.absence.unex;               // 졸업 기준에 들어가는 결석
+  const remain = CONFIG.graduationLimit - used;               // 앞으로 더 결석할 수 있는 날
+  const mustAttend = Math.max(0, daysLeft - Math.max(remain, 0));
+  const lateSum = s.late.unex + s.early.unex + s.result.unex; // 미인정 지각+조퇴+결과
+  const nearPenalty = (v) => v > 0 && unit - (v % unit) <= 2;
+
+  let status;
+  if (remain < 0) status = "crisis";
+  else if (remain < CONFIG.dangerThreshold) status = "danger";
+  else if (s.absence.unex > 0 || lateSum >= unit || nearPenalty(lateSum)) status = "caution";
+  else status = "safe";
+
+  return { used, remain, mustAttend, lateSum, status, daysLeft };
+}
+
+const STATUS_LABEL = { safe: "안전", caution: "주의", danger: "위험", crisis: "긴급 상담" };
+
+function cheerMessage(a, s) {
+  switch (a.status) {
+    case "crisis":
+      return `결석이 졸업 기준(${CONFIG.graduationLimit}일)을 넘었어요. 오늘 바로 담임선생님과 꼭 이야기해요. 방법을 같이 찾아보자!`;
+    case "danger":
+      if (a.remain === 0) return "이제 더 결석할 수 있는 날이 없어요! 남은 날은 하루도 빠지지 말고 꼭 등교해요. 선생님이 응원할게!";
+      if (a.mustAttend > 0) return `조금만 더 힘내자! 남은 ${a.daysLeft}일 중 최소 ${a.mustAttend}일은 꼭 등교해야 해요.`;
+      return `조금만 더 힘내자! 앞으로 결석은 최대 ${a.remain}일까지만 가능해요.`;
+    case "caution":
+      return "졸업 기준까지는 여유가 있어요. 다만 미인정 기록이 있으니 더 쌓이지 않게 조심해요!";
+    default:
+      return "아주 잘하고 있어요! 이대로 끝까지 무사 졸업해요 🎉";
+  }
+}
+
+/* ---------- 화면 그리기 ---------- */
+let STUDENTS = [];
+let DAYS_LEFT = 0;
+
+const form = $("searchForm");
+const input = $("nameInput");
+const msg = $("msg");
+const result = $("result");
+
+function setMessage(text, type = "info") {
+  msg.className = `msg ${type}`;
+  msg.textContent = text;
+}
+
+function showError(text) {
+  setMessage(text, "error");
+  input.classList.add("invalid");
+  input.classList.remove("shake");
+  void input.offsetWidth;            // 흔들림 애니메이션 다시 시작
+  input.classList.add("shake");
+  result.hidden = true;
+  input.focus();
+}
+
+function penaltyItem(title, value) {
+  const unit = CONFIG.penaltyUnit;
+  const count = Math.floor(value / unit);
+  const step = value % unit;
+  const rest = unit - step;
+  const near = value > 0 && rest <= 2;
+  let text;
+  if (value === 0) text = "기록 없음! 이대로만 가자 👍";
+  else if (near) text = `⚠️ ${rest}회만 더 쌓이면 징계가 1회 추가돼요!`;
+  else text = `${rest}회 더 쌓이면 징계가 1회 추가돼요.`;
+
+  return `
+    <div class="pen-item">
+      <div class="pen-top">
+        <span class="pen-title">${title} <b>${value}회</b></span>
+        <span class="pill ${count > 0 ? "has" : "zero"}">징계 ${count}회</span>
+      </div>
+      <div class="mini ${near ? "near" : ""}" role="img" aria-label="다음 징계까지 ${step}/${unit}">
+        <span data-w="${(step / unit) * 100}"></span>
+      </div>
+      <p class="pen-text ${near ? "near" : ""}">${text}</p>
+    </div>`;
+}
+
+function detailRow(label, v) {
+  const total = v.sick + v.unex + v.exc;
+  return `
+    <tr>
+      <th scope="row">${label}</th>
+      <td>${v.sick}</td>
+      <td class="${v.unex > 0 ? "hot" : ""}"><span>${v.unex}</span></td>
+      <td>${v.exc}</td>
+      <td class="total">${total}</td>
+    </tr>`;
+}
+
+function renderResult(s) {
+  const a = analyze(s, DAYS_LEFT);
+  const limit = CONFIG.graduationLimit;
+  const barColor = { safe: "#8FD9B6", caution: "#FFD666", danger: "#FF9DB3", crisis: "#F07A98" }[a.status];
+  const usedPct = Math.min(100, (a.used / limit) * 100);
+
+  // ① 더 결석할 수 있는 날
+  const absBig = a.remain < 0
+    ? `${-a.remain}<small>일 초과</small>`
+    : `${a.remain}<small>일</small>`;
+
+  // ② 남은 등교일
+  let attendLabel, attendBig, attendCaption, dots = "";
+  if (a.remain < 0) {
+    attendLabel = "지금 꼭 해야 할 일";
+    attendBig = `<p class="big text">담임선생님과 상담</p>`;
+    attendCaption = "남은 기간 동안 할 수 있는 방법을 선생님과 함께 찾아봐요.";
+  } else if (a.mustAttend > 0) {
+    attendLabel = `남은 등교일 ${a.daysLeft}일 중 꼭 와야 하는 날`;
+    attendBig = `<p class="big">${a.mustAttend}<small>일</small></p>`;
+    attendCaption = a.remain === 0
+      ? "이제 여유가 없어요. 남은 날은 모두 꼭 등교해요!"
+      : a.remain < 10
+        ? `여유는 ${a.remain}일뿐이에요. 어쩔 수 없이 빠질 땐 꼭 증빙서류를 내요!`
+        : `여유는 ${a.remain}일이에요. 어쩔 수 없이 빠질 땐 꼭 증빙서류를 내요!`;
+    if (a.daysLeft <= 120) {
+      const cells = Array.from({ length: a.daysLeft }, (_, i) => `<i class="${i < a.mustAttend ? "" : "free"}"></i>`).join("");
+      dots = `
+        <div class="dots" aria-hidden="true">${cells}</div>
+        <div class="legend"><span>꼭 등교 ${a.mustAttend}일</span><span class="free">여유 ${a.remain}일</span></div>`;
+    }
+  } else {
+    attendLabel = "졸업까지 남은 등교일";
+    attendBig = `<p class="big">${a.daysLeft}<small>일</small></p>`;
+    attendCaption = "결석 일수로는 여유가 있어요. 그래도 남은 날 꾸준히 와서 기분 좋게 졸업하자!";
+  }
+
+  const excNote = s.absence.exc > 0
+    ? `<p class="note">ℹ️ 인정 결석 ${s.absence.exc}일은 졸업 기준 계산에서 빠져요. (학교운영위원회 심의에 따름)</p>`
+    : "";
+
+  result.innerHTML = `
+    <div class="card status-${a.status}">
+      <div class="head-top">
+        <div>
+          <p class="no">${esc(s.no)}번</p>
+          <h2 id="resultTitle" tabindex="-1">${esc(s.name)} 학생의 출결 현황</h2>
+        </div>
+        <span class="badge"><i class="dot" aria-hidden="true"></i>${STATUS_LABEL[a.status]}</span>
+      </div>
+      <p class="cheer">${cheerMessage(a, s)}</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <p class="stat-label">${a.remain < 0 ? "졸업 기준 결석 일수" : "앞으로 더 결석할 수 있는 날"}</p>
+        <p class="big">${absBig}</p>
+        <div class="bar" role="img" aria-label="졸업 기준 결석 ${a.used}일 / ${limit}일">
+          <span data-w="${usedPct}" style="background:${barColor}"></span>
+        </div>
+        <p class="caption">졸업 기준 결석 <b>${a.used}일</b> / ${limit}일 (질병 ${s.absence.sick} + 미인정 ${s.absence.unex})</p>
+        ${excNote}
+      </div>
+
+      <div class="card">
+        <p class="stat-label">${attendLabel}</p>
+        ${attendBig}
+        ${dots}
+        <p class="caption">${attendCaption}</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚖️ 징계 현황</h3>
+      <div class="pen">
+        ${penaltyItem("미인정 결석", s.absence.unex)}
+        ${penaltyItem("미인정 지각·조퇴·결과 합계", a.lateSum)}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📋 상세 출결</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">구분</th><th scope="col">질병</th><th scope="col">미인정</th><th scope="col">인정</th><th scope="col">합계</th></tr>
+          </thead>
+          <tbody>
+            ${detailRow("결석", s.absence)}
+            ${detailRow("지각", s.late)}
+            ${detailRow("조퇴", s.early)}
+            ${detailRow("결과", s.result)}
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">분홍색 칸은 미인정 기록이에요. 미인정이 쌓이면 징계로 이어질 수 있어요.</p>
+    </div>
+
+    <button type="button" class="btn btn-ghost" id="resetBtn">🔍 다른 이름 조회하기</button>
+  `;
+
+  result.hidden = false;
+  setMessage(`${s.name} 학생의 출결 현황을 불러왔어요.`, "info");
+
+  // 막대 그래프 애니메이션
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    result.querySelectorAll("[data-w]").forEach((el) => { el.style.width = el.dataset.w + "%"; });
+  }));
+
+  $("resetBtn").addEventListener("click", () => {
+    result.hidden = true;
+    input.value = "";
+    setMessage("이름을 입력하고 확인하기를 눌러 주세요.", "info");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    input.focus();
+  });
+
+  const title = $("resultTitle");
+  title.focus({ preventScroll: true });
+  result.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function showChooser(matches) {
+  setMessage("같은 이름의 학생이 있어요. 내 번호를 눌러 주세요.", "info");
+  const box = document.createElement("div");
+  box.className = "picks";
+  matches.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pick";
+    b.textContent = `${s.no}번 ${s.name}`;
+    b.addEventListener("click", () => renderResult(s));
+    box.appendChild(b);
+  });
+  msg.appendChild(box);
+  result.hidden = true;
+}
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const typed = input.value.trim();
+  const key = normalizeName(typed);
+
+  if (!key) return showError("이름을 입력해 주세요. ✏️");
+
+  const matches = STUDENTS.filter((s) => s.name === key);
+  if (matches.length === 1) return renderResult(matches[0]);
+  if (matches.length > 1) return showChooser(matches);
+
+  // 입력값 확인 → 상황별 안내
+  if (/[a-zA-Z]/.test(key)) return showError("영어가 입력됐어요. 한/영 키를 눌러 한글로 입력해 주세요.");
+  if (/[0-9]/.test(key)) return showError("숫자는 빼고 이름만 입력해 주세요.");
+  if (/[\u3131-\u318E]/.test(key)) return showError("글자가 완성되지 않았어요. 이름을 끝까지 입력해 주세요.");
+  if (/[^\uAC00-\uD7A3]/.test(key)) return showError("특수문자나 기호 없이 이름만 입력해 주세요.");
+  if (key.length === 1) return showError("성과 이름을 모두 입력해 주세요. (예: 홍길동)");
+  if (key.length > 10) return showError("이름이 너무 길어요. 다시 확인해 주세요.");
+  if (STUDENTS.some((s) => s.name.length > key.length && s.name.endsWith(key))) {
+    return showError("성까지 함께 입력해 주세요. (예: 길동 → 홍길동)");
+  }
+  showError(`'${typed}' 학생을 찾지 못했어요. 틀린 글자가 없는지 확인해 주세요. 그래도 안 되면 담임선생님께 말해 주세요.`);
+});
+
+input.addEventListener("input", () => {
+  if (input.classList.contains("invalid")) {
+    input.classList.remove("invalid");
+    setMessage("이름을 입력하고 확인하기를 눌러 주세요.", "info");
+  }
+});
+
+/* ---------- 시작 ---------- */
+function init() {
+  const warnings = [];
+
+  const base = parseDate(CONFIG.baseDate);
+  if (base) {
+    $("baseDateText").textContent = prettyDate(base);
+    DAYS_LEFT = countSchoolDaysAfter(base);
+    $("daysLeftText").textContent = `${DAYS_LEFT}일`;
+  } else {
+    warnings.push("기준일(baseDate) 형식이 잘못됐어요. 예: 2026-11-16");
+  }
+
+  const { students, problems } = parseData(RAW_DATA);
+  STUDENTS = students;
+  if (students.length === 0) warnings.push("출결 데이터가 비어 있어요.");
+  if (problems.length) {
+    warnings.push(`출결 데이터 ${problems.length}줄을 읽지 못했어요.`);
+    console.warn("[무사 졸업 프로젝트] 읽지 못한 줄:\n" + problems.join("\n"));
+  }
+  if (warnings.length) {
+    const box = $("dataWarning");
+    box.textContent = "⚠️ " + warnings.join(" ") + " 담임선생님께 알려 주세요.";
+    box.hidden = false;
+  }
+
+  // 기준 안내 (설정값에서 자동 생성)
+  const periods = CONFIG.schoolPeriods
+    .map((p) => { const f = parseDate(p.from), t = parseDate(p.to); return f && t ? `${shortDate(f)}~${shortDate(t)}` : ""; })
+    .filter(Boolean).join(", ");
+  const offs = CONFIG.holidays
+    .map((h) => { const d = parseDate(h.date); return d ? `${h.name}(${shortDate(d)})` : ""; })
+    .filter(Boolean).join(", ");
+  $("rulesList").innerHTML = `
+    <li>결석(질병 + 미인정)이 <b>${CONFIG.graduationLimit}일을 넘으면</b> 졸업할 수 없어요.</li>
+    <li>인정 결석은 ${CONFIG.graduationLimit}일 계산에서 빠지지만, <b>학교운영위원회 심의</b>에 따라 달라질 수 있어요.</li>
+    <li>미인정 결석은 <b>${CONFIG.penaltyUnit}회마다 징계 1회</b>예요.</li>
+    <li>미인정 지각·조퇴·결과는 <b>모두 합쳐서 ${CONFIG.penaltyUnit}회마다 징계 1회</b>예요.</li>
+    <li>아파서 빠질 땐 꼭 <b>증빙서류</b>(진료확인서 등)를 내야 미인정으로 처리되지 않아요.</li>
+    <li>남은 등교일은 기준일 다음 날부터 <b>평일만</b> 세요. 등교 기간: ${esc(periods)} · 쉬는 날: ${esc(offs)}</li>
+  `;
+}
+
+init();
+</script>
+</body>
+</html>
